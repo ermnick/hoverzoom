@@ -411,6 +411,7 @@ var hoverZoom = {
                 const hideDetailsandCaptions = options.fullZoomHidesDetailsCaptions;
                 const hzAboveHeight = (fullZoomKey && hideDetailsandCaptions || !hzAbove) ? padding : hzAbove.height();
                 const hzBelowHeight = (fullZoomKey && hideDetailsandCaptions || !hzBelow) ? padding : hzBelow.height();
+                const isCaptionNowrap = !hzCaptionCss.whiteSpace === "nowrap";
 
                 // needed so height adjusts properly when fullZoomKey is released
                 if (!fullZoomKey && hideDetailsandCaptions) {
@@ -426,15 +427,15 @@ var hoverZoom = {
                 }
 
                 if (hzCaptionMiscellaneous) {
-                    hzCaptionMiscellaneous.css('max-width', imgFullSize[0].clientWidth);
+                    if (!isCaptionNowrap) hzCaptionMiscellaneous.css('max-width', imgFullSize[0].clientWidth);
                     hzCaptionMiscellaneous.css('opacity', options.captionOpacity);
                 }
                 if (hzDetails) {
-                    hzDetails.css('max-width', imgFullSize[0].clientWidth);
+                    if (!isCaptionNowrap) hzDetails.css('max-width', imgFullSize[0].clientWidth);
                     hzDetails.css('opacity', options.detailsOpacity);
                 }
                 if (hzAbove) {
-                    hzAbove.css('max-width', imgFullSize[0].clientWidth);
+                    if (!isCaptionNowrap) hzAbove.css('max-width', imgFullSize[0].clientWidth);
                     if (options.abovePositionOffsetUnit === 'percent') {
                         hzAbove.css('top', options.abovePositionOffset + '%');
                         if (options.abovePositionOffset != 0)
@@ -444,7 +445,7 @@ var hoverZoom = {
                     }
                 }
                 if (hzBelow) {
-                    hzBelow.css('max-width', imgFullSize[0].clientWidth);
+                    if (!isCaptionNowrap) hzBelow.css('max-width', imgFullSize[0].clientWidth);
                     if (options.belowPositionOffsetUnit === 'percent') {
                         hzBelow.css('bottom', options.belowPositionOffset + '%');
                         if (options.belowPositionOffset != 0)
@@ -1239,6 +1240,10 @@ var hoverZoom = {
                 case options.rotateImageKey:
                     rotateImage();
                     return false;
+                // "Wrap caption" key
+                case options.toggleCaptionWrapKey:
+                    toggleCaptionWrap();
+                    return false;
                 case options.openImageInWindowKey:
                     if (srcDetails.video) openVideoInWindow();
                     else if (srcDetails.audio) openAudioInWindow();
@@ -1293,16 +1298,7 @@ var hoverZoom = {
         }
 
         function documentMouseDown(event) {
-            // if image is locked and left click is pressed outside of locked image
-            if (event.button === 0 && imgFullSize && event.target !== hz.hzViewer[0] && event.target !== imgFullSize[0]) {
-                if (viewerLocked) {
-                    viewerLocked = false;
-                }
-                cancelSourceLoading();
-                restoreTitles();
-                preventDefaultMouseAction(false);
-                return;
-            } else if (event.button !== 1 && event.button !== 2) { // We only want right and middle click
+            if (event.button !== 1 && event.button !== 2) { // We only want right and middle click
                 return;
             }
             // Gets mouse button key from event.button
@@ -1331,6 +1327,7 @@ var hoverZoom = {
                             case options.copyImageUrlKey:
                             case options.flipImageKey:
                             case options.rotateImageKey:
+                            case options.toggleCaptionWrap:
                             case options.openImageInWindowKey:
                             case options.openImageInTabKey:
                             case options.saveImageKey:
@@ -1351,6 +1348,7 @@ var hoverZoom = {
                     case options.copyImageUrlKey:
                     case options.flipImageKey:
                     case options.rotateImageKey:
+                    case options.toggleCaptionWrap:
                     case options.openImageInWindowKey:
                     case options.openImageInTabKey:
                     case options.saveImageKey:
@@ -1386,8 +1384,18 @@ var hoverZoom = {
         }
 
         function documentMouseUp(event) {
-            if (event.button !== 1 && event.button !== 2) // We only want right and middle click
+            // if image is locked and left click is pressed outside of locked image
+            if (event.button === 0 && imgFullSize && !hz.hzViewer[0].contains(event.target)) {
+                if (viewerLocked) {
+                    viewerLocked = false;
+                }
+                cancelSourceLoading();
+                restoreTitles();
+                preventDefaultMouseAction(false);
                 return;
+            } else if (event.button !== 1 && event.button !== 2) { // We only want right and middle click
+                return;
+            }
             // -2 or -4 is middle click, -1 or -3 is right click
             const rightButtonKey = ((shortPressRight || !options.rightShortClickAndHold) && options.rightShortClick) ? -3 : -1;
             const middleButtonKey = ((shortPressMiddle || !options.middleShortClickAndHold) && options.middleShortClick) ? -4 : -2;
@@ -2843,7 +2851,8 @@ var hoverZoom = {
 
         function documentOnKeyDown(event) {
             // Skips if an input controlled is focused
-            if (event.target && ['INPUT','TEXTAREA','SELECT'].indexOf(event.target.tagName) > -1) {
+            // or any text is highlighted
+            if ((event.target && ['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)) || (window.getSelection() && !window.getSelection().isCollapsed)) {
                 return;
             }
 
@@ -2970,6 +2979,11 @@ var hoverZoom = {
                 // "Rotate image" key
                 if (keyCode === options.rotateImageKey) {
                     rotateImage();
+                    return false;
+                }
+                // "Wrap caption" key
+                if (keyCode === options.toggleCaptionWrapKey) {
+                    toggleCaptionWrap();
                     return false;
                 }
                 // "+" key is pressed
@@ -3679,6 +3693,20 @@ var hoverZoom = {
             }
             if (options.ambilightEnabled)
                 updateAmbilight();
+        }
+
+        // toggles caption wrapping
+        function toggleCaptionWrap() {
+            if (!imgFullSize) return;
+
+            if (hzCaptionCss.whiteSpace === "nowrap") {
+                hzCaptionCss.whiteSpace = "normal";
+                hz.hzViewer.css('justify-content', '');
+            } else {
+                hzCaptionCss.whiteSpace = "nowrap";
+                const dir = document.dir || $('html').attr('dir') || 'ltr'; // default to left-to-right
+                hz.hzViewer.css('justify-content', dir === 'rtl' ? 'right' : 'left');
+            }
         }
 
         // store url(s) of image, video or audio track that should not be zoomed again

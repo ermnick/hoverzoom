@@ -104,6 +104,7 @@ const factorySettings = {
     nextImgKey: 39,
     flipImageKey: 70,
     rotateImageKey: 82,
+    toggleCaptionWrapKey: 220,
     closeKey: 27,
     debug: false
 }

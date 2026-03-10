@@ -1151,6 +1151,14 @@
         "message": "按下此鍵可旋轉圖片。",
         "description": "[options] Action key description"
     },
+    "opttoggleCaptionWrapKeyTitle": {
+        "message": "Wrap caption",
+        "description": "[options] Action key title"
+    },
+    "opttoggleCaptionWrapKeyDescription": {
+        "message": "Press this key to toggle caption wrap.",
+        "description": "[options] Action key description"
+    },
     "optFooterSourceCode": {
         "message": "原始碼",
         "description": "[options] Source code link in page footer"

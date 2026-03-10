@@ -2429,7 +2429,7 @@
         },
         {
             "js": ["plugins/sankaku.js"],
-            "matches": ["*://*.sankaku.app/*"]
+            "matches": ["*://*.sankaku.app/*", "*://*.sankakucomplex.com/*"]
         }
     ]
 }

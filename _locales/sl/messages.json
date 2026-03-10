@@ -1151,6 +1151,14 @@
         "message": "Press this key to rotate image.",
         "description": "[options] Action key description"
     },
+    "opttoggleCaptionWrapKeyTitle": {
+        "message": "Wrap caption",
+        "description": "[options] Action key title"
+    },
+    "opttoggleCaptionWrapKeyDescription": {
+        "message": "Press this key to toggle caption wrap.",
+        "description": "[options] Action key description"
+    },
     "optFooterSourceCode": {
         "message": "Izvorna koda",
         "description": "[options] Source code link in page footer"

@@ -1151,6 +1151,14 @@
         "message": "Pressione esta tecla para rodar a imagem.",
         "description": "[options] Action key description"
     },
+    "opttoggleCaptionWrapKeyTitle": {
+        "message": "Wrap caption",
+        "description": "[options] Action key title"
+    },
+    "opttoggleCaptionWrapKeyDescription": {
+        "message": "Press this key to toggle caption wrap.",
+        "description": "[options] Action key description"
+    },
     "optFooterSourceCode": {
         "message": "Código fonte",
         "description": "[options] Source code link in page footer"
